@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Pothole Detection</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚧 Pothole Detection System</h1>
+
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="upload-area" id="uploadArea">
+          <input
+            type="file"
+            id="fileInput"
+            name="file"
+            accept="image/*,video/*"
+            required
+          />
+          <p>Drag & drop file here or click to browse</p>
+          <button type="submit" id="submitBtn">
+            🚀 Upload & Detect Potholes
+          </button>
+        </div>
+      </form>
+
+      <!-- Loading Spinner -->
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>🔍 Analyzing for potholes... Please wait</p>
+      </div>
+
+      <!-- IMAGE RESULT -->
+      {% if result_img %}
+      <div class="result">
+        <h2>🖼️ Detected Image:</h2>
+        <img src="{{ result_img }}" alt="Detected potholes" />
+      </div>
+      {% endif %}
+
+      <!-- VIDEO RESULT -->
+      {% if result_video %}
+      <div class="result">
+        <h2>🎥 Detected Video:</h2>
+        <video controls width="640">
+          <source src="{{ result_video }}" type="video/mp4" />
+        </video>
+        <br />
+        <a href="{{ result_video }}" download class="download-btn"
+          >💾 Download Detected Video</a
+        >
+      </div>
+      {% endif %}
+
+      <!-- Detection Stats -->
+      {% if pothole_count is defined and pothole_count > 0 %}
+      <div class="stats">
+        🚧 {{ pothole_count }} Pothole{{ 's' if pothole_count > 1 else '' }}
+        detected | Average Confidence: {{ avg_conf }}
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      const uploadForm = document.getElementById("uploadForm");
+      const fileInput = document.getElementById("fileInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const uploadArea = document.getElementById("uploadArea");
+      const loading = document.getElementById("loading");
+
+      // Drag & Drop
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
+        uploadArea.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        uploadArea.addEventListener(eventName, highlight, false);
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        uploadArea.addEventListener(eventName, unhighlight, false);
+      });
+
+      function highlight(e) {
+        uploadArea.classList.add("highlight");
+      }
+
+      function unhighlight(e) {
+        uploadArea.classList.remove("highlight");
+      }
+
+      // Click to select file
+      uploadArea.addEventListener("click", function (e) {
+        if (e.target.tagName !== "BUTTON") {
+          fileInput.click();
+        }
+      });
+
+      uploadArea.addEventListener("drop", handleDrop, false);
+
+      function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+      }
+
+      // Form submit
+      uploadForm.addEventListener("submit", function () {
+        if (fileInput.files.length === 0) return false;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Detecting...";
+        loading.classList.remove("hidden");
+      });
+    </script>
+  </body>
+</html>
